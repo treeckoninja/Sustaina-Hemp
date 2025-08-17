@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genetic Algorithm: Evolving Hemp for Soil Restoration</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        h1, h2, h3 {
+            color: #0c4a6e; /* Dark Blue */
+            border-bottom: 2px solid #e0f2fe; /* Light Blue */
+            padding-bottom: 10px;
+            margin-top: 1.5em;
+        }
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 0.5em;
+        }
+        p {
+            margin-bottom: 1em;
+        }
+        .btn {
+            display: inline-block;
+            background-color: #0ea5e9; /* Bright Blue */
+            color: #fff;
+            padding: 12px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        .btn:hover:not(:disabled) {
+            background-color: #0284c7; /* Darker Blue */
+            transform: translateY(-2px);
+        }
+        .btn:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+        }
+        .simulation-area {
+            background-color: #f1f5f9; /* Light Gray */
+            padding: 25px;
+            border-radius: 8px;
+            margin-top: 2em;
+            border: 1px solid #e2e8f0;
+        }
+        #chart-container {
+            width: 100%;
+            height: 300px;
+            margin-top: 1.5em;
+        }
+        #results {
+            margin-top: 1.5em;
+            padding: 20px;
+            background-color: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            display: none; /* Initially hidden */
+        }
+        #results h3 {
+            margin-top: 0;
+            color: #166534; /* Dark Green */
+            border-bottom: 2px solid #dcfce7; /* Light Green */
+        }
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 1em;
+        }
+        .result-item {
+            background-color: #f8fafc;
+            padding: 15px;
+            border-radius: 6px;
+        }
+        .result-item h4 {
+            margin: 0 0 10px 0;
+            color: #1e40af; /* Indigo */
+        }
+        .result-item p {
+            margin: 0;
+            font-size: 0.95em;
+        }
+        .result-item .value {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #166534;
+        }
+        #status {
+            text-align: center;
+            margin-top: 1em;
+            font-style: italic;
+            color: #64748b;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>Project: Evolving an Optimal Hemp Strain with a Genetic Algorithm</h1>
+        
+        <h2>The Problem: Soil Degradation & Nutrient Deficiency</h2>
+        <p>Modern agriculture faces a dual crisis: large-scale soil degradation is stripping the land of essential nutrients, while our food supply for humans and livestock often lacks vital nutritional content. This creates a negative feedback loop where depleted soil leads to less nutritious food, and intensive farming practices further degrade the soil.</p>
+        
+        <h2>The Solution: A Genetically Optimized "Sustaina-Hemp"</h2>
+        <p>My proposal is to use a Genetic Algorithm (GA) to design a specialized, non-psychoactive strain of industrial hemp. This "Sustaina-Hemp" would be engineered to be the ultimate rotational crop, designed specifically to address the core problems. The goal is to evolve a plant that:</p>
+        <ul>
+            <li>Actively restores key macronutrients (Nitrogen, Phosphorus, Potassium) to the soil.</li>
+            <li>Improves soil structure with a deep and robust root system.</li>
+            <li>Produces biomass rich in essential human nutrients (e.g., Omega-3s).</li>
+            <li>Maximizes carbon sequestration to combat climate change.</li>
+        </ul>
+
+        <div class="simulation-area">
+            <h2>Live Simulation Prototype</h2>
+            <p>This prototype simulates the genetic algorithm at work. It starts with a population of 100 random hemp strains and agricultural plans. Over 50 generations, it uses principles of selection, crossover, and mutation to evolve the optimal solution. Press the button below to run the simulation.</p>
+            <button id="run-ga" class="btn">Run Genetic Algorithm</button>
+            <div id="status">Status: Ready to begin.</div>
+            <div id="chart-container">
+                <canvas id="fitness-chart"></canvas>
+            </div>
+            <div id="results">
+                <h3>Final Optimized Solution (Generation 50)</h3>
+                <div class="result-grid">
+                    <div class="result-item">
+                        <h4>Optimal 5-Year Crop Rotation</h4>
+                        <p id="final-rotation"></p>
+                    </div>
+                    <div class="result-item">
+                        <h4>Projected 5-Year Soil Impact</h4>
+                        <p>Net Nitrogen (N): <span class="value" id="net-n"></span></p>
+                        <p>Net Phosphorus (P): <span class="value" id="net-p"></span></p>
+                        <p>Net Potassium (K): <span class="value" id="net-k"></span></p>
+                        <p>Soil Structure Improvement: <span class="value" id="soil-structure"></span></p>
+                    </div>
+                </div>
+                <div class="result-item" style="margin-top: 20px;">
+                    <h4>Evolved Sustaina-Hemp Genetic Profile</h4>
+                     <p>N-Fixation Potential: <span class="value" id="gene-n"></span></p>
+                     <p>P-Solubilization Factor: <span class="value" id="gene-p"></span></p>
+                     <p>Human Nutrient Yield (Omega-3s): <span class="value" id="gene-nutrient"></span> kg/ha</p>
+                     <p>Root Biomass (Structure Factor): <span class="value" id="gene-root"></span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const runButton = document.getElementById('run-ga');
+            if (runButton) {
+                runButton.addEventListener('click', runSimulation);
+            }
+
+            const POPULATION_SIZE = 100;
+            const NUM_GENERATIONS = 50;
+            const MUTATION_RATE = 0.05;
+            const ROTATION_LENGTH = 5;
+
+            const cropData = {
+                'Corn':      { nutrientImpact: { n: -25, p: -8, k: -20 }, structureImpact: -5 },
+                'Soybeans':  { nutrientImpact: { n: +15, p: -7, k: -15 }, structureImpact: 0 },
+                'Wheat':     { nutrientImpact: { n: -18, p: -6, k: -12 }, structureImpact: -2 },
+                'Alfalfa':   { nutrientImpact: { n: +20, p: -3, k: -10 }, structureImpact: 10 },
+                'Fallow':    { nutrientImpact: { n: +5, p: +2, k: +3 },  structureImpact: 2 }
+            };
+            const availableCrops = ['Corn', 'Soybeans', 'Wheat', 'Alfalfa', 'Fallow', 'Hemp'];
+
+            function createIndividual() {
+                const individual = {
+                    rotation: [],
+                    hempGenes: {
+                        nFixation: Math.random() * 40,
+                        pSolubilization: Math.random() * 15,
+                        kAccumulation: Math.random() * 20,
+                        rootStructure: Math.random() * 15,
+                        nutrientYield: Math.random() * 20
+                    },
+                    fitness: 0
+                };
+                for (let i = 0; i < ROTATION_LENGTH; i++) {
+                    individual.rotation.push(availableCrops[Math.floor(Math.random() * availableCrops.length)]);
+                }
+                if (!individual.rotation.includes('Hemp')) {
+                    individual.rotation[Math.floor(Math.random() * ROTATION_LENGTH)] = 'Hemp';
+                }
+                return individual;
+            }
+
+            function calculateFitness(individual) {
+                let soil = { n: 100, p: 50, k: 75, structure: 50 };
+                let totalNutrientYield = 0;
+                individual.rotation.forEach(cropName => {
+                    if (cropName === 'Hemp') {
+                        soil.n += individual.hempGenes.nFixation;
+                        soil.p += individual.hempGenes.pSolubilization;
+                        soil.k += individual.hempGenes.kAccumulation;
+                        soil.structure += individual.hempGenes.rootStructure;
+                        totalNutrientYield += individual.hempGenes.nutrientYield;
+                    } else {
+                        const data = cropData[cropName];
+                        soil.n += data.nutrientImpact.n;
+                        soil.p += data.nutrientImpact.p;
+                        soil.k += data.nutrientImpact.k;
+                        soil.structure += data.structureImpact;
+                    }
+                });
+                const netN = soil.n - 100;
+                const netP = soil.p - 50;
+                const netK = soil.k - 75;
+                const netStructure = soil.structure - 50;
+                let fitnessScore = (netN * 1.5) + (netP * 1.5) + (netK * 1.5) + (netStructure * 2) + (totalNutrientYield * 2.5);
+                individual.fitness = Math.max(0, fitnessScore);
+            }
+
+            function selection(population) {
+                const totalFitness = population.reduce((sum, ind) => sum + ind.fitness, 0);
+                if (totalFitness === 0) {
+                    return [population[Math.floor(Math.random()*population.length)], population[Math.floor(Math.random()*population.length)]];
+                }
+                const selectPoint = (target) => {
+                    let currentSum = 0;
+                    for(const ind of population) {
+                        currentSum += ind.fitness;
+                        if (currentSum >= target) return ind;
+                    }
+                    return population[population.length - 1];
+                };
+                return [selectPoint(Math.random() * totalFitness), selectPoint(Math.random() * totalFitness)];
+            }
+
+            function crossover(parentA, parentB) {
+                const rotationMidpoint = Math.floor(Math.random() * ROTATION_LENGTH);
+                const child = {
+                    rotation: parentA.rotation.slice(0, rotationMidpoint).concat(parentB.rotation.slice(rotationMidpoint)),
+                    hempGenes: {},
+                    fitness: 0
+                };
+                for (const gene in parentA.hempGenes) {
+                    child.hempGenes[gene] = Math.random() < 0.5 ? parentA.hempGenes[gene] : parentB.hempGenes[gene];
+                }
+                if (!child.rotation.includes('Hemp')) {
+                    child.rotation[Math.floor(Math.random() * ROTATION_LENGTH)] = 'Hemp';
+                }
+                return child;
+            }
+
+            function mutate(individual) {
+                if (Math.random() < MUTATION_RATE) {
+                    const i = Math.floor(Math.random() * ROTATION_LENGTH);
+                    individual.rotation[i] = availableCrops[Math.floor(Math.random() * availableCrops.length)];
+                }
+                for (const gene in individual.hempGenes) {
+                    if (Math.random() < MUTATION_RATE) {
+                        individual.hempGenes[gene] *= 1 + (Math.random() - 0.5) * 0.2;
+                    }
+                }
+            }
+
+            let chart;
+            function runSimulation() {
+                runButton.disabled = true;
+                document.getElementById('results').style.display = 'none';
+                let population = Array.from({ length: POPULATION_SIZE }, createIndividual);
+                const fitnessHistory = [];
+                let currentGeneration = 0;
+
+                function runGeneration() {
+                    if (currentGeneration >= NUM_GENERATIONS) {
+                        finalizeSimulation();
+                        return;
+                    }
+                    population.forEach(calculateFitness);
+                    population.sort((a, b) => b.fitness - a.fitness);
+                    const avgFitness = population.reduce((sum, ind) => sum + ind.fitness, 0) / POPULATION_SIZE;
+                    fitnessHistory.push(avgFitness);
+                    updateChart(fitnessHistory);
+
+                    const newPopulation = population.slice(0, Math.floor(POPULATION_SIZE * 0.1));
+                    while (newPopulation.length < POPULATION_SIZE) {
+                        const [parentA, parentB] = selection(population);
+                        const child = crossover(parentA, parentB);
+                        mutate(child);
+                        newPopulation.push(child);
+                    }
+                    population = newPopulation;
+                    document.getElementById('status').textContent = `Processing Generation ${currentGeneration + 1} of ${NUM_GENERATIONS}...`;
+                    currentGeneration++;
+                    setTimeout(runGeneration, 30);
+                }
+
+                function finalizeSimulation() {
+                    document.getElementById('status').textContent = 'Simulation Complete!';
+                    runButton.disabled = false;
+                    const bestSolution = population[0];
+                    displaySolution(bestSolution);
+                }
+                
+                runGeneration();
+            }
+
+            function updateChart(data) {
+                const labels = Array.from({ length: data.length }, (_, i) => i + 1);
+                const ctx = document.getElementById('fitness-chart').getContext('2d');
+                if (!chart) {
+                    chart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Average Population Fitness',
+                                data: data,
+                                borderColor: '#0ea5e9',
+                                backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                                tension: 0.1,
+                                fill: true
+                            }]
+                        },
+                        options: {
+                            responsive: true, maintainAspectRatio: false,
+                            scales: { y: { beginAtZero: true, title: { display: true, text: 'Fitness Score' } }, x: { title: { display: true, text: 'Generation' } } }
+                        }
+                    });
+                } else {
+                    chart.data.labels = labels;
+                    chart.data.datasets[0].data = data;
+                    chart.update();
+                }
+            }
+            
+            function displaySolution(solution) {
+                let soil = { n: 100, p: 50, k: 75, structure: 50 };
+                solution.rotation.forEach(cropName => {
+                    if (cropName === 'Hemp') {
+                        soil.n += solution.hempGenes.nFixation;
+                        soil.p += solution.hempGenes.pSolubilization;
+                        soil.k += solution.hempGenes.kAccumulation;
+                        soil.structure += solution.hempGenes.rootStructure;
+                    } else {
+                        const data = cropData[cropName];
+                        soil.n += data.nutrientImpact.n;
+                        soil.p += data.nutrientImpact.p;
+                        soil.k += data.nutrientImpact.k;
+                        soil.structure += data.structureImpact;
+                    }
+                });
+                
+                document.getElementById('final-rotation').textContent = solution.rotation.join(' → ');
+                document.getElementById('net-n').textContent = `${(soil.n - 100).toFixed(1)} ppm`;
+                document.getElementById('net-p').textContent = `${(soil.p - 50).toFixed(1)} ppm`;
+                document.getElementById('net-k').textContent = `${(soil.k - 75).toFixed(1)} ppm`;
+                document.getElementById('soil-structure').textContent = `+${(soil.structure - 50).toFixed(1)}%`;
+                
+                document.getElementById('gene-n').textContent = `${solution.hempGenes.nFixation.toFixed(1)} ppm/season`;
+                document.getElementById('gene-p').textContent = `${solution.hempGenes.pSolubilization.toFixed(1)} ppm/season`;
+                document.getElementById('gene-nutrient').textContent = `${solution.hempGenes. nutrientYield.toFixed(1)}`;
+                document.getElementById('gene-root').textContent = `${solution.hempGenes.rootStructure.toFixed(1)} (factor)`;
+                
+                document.getElementById('results').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
